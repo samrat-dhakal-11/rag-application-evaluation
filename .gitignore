@@ -1,3 +1,5 @@
 .env
 .evaluation
 test.ipynb
+__pycache__
+.deepeval

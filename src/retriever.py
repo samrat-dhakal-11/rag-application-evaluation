@@ -45,11 +45,11 @@ def load_store():
     if not index_name in pc.list_indexes().names():
         pc.create_index(
             name=index_name,
-            dimension=1536,
+            dimension=3072,
             metric="cosine",
             spec=ServerlessSpec(cloud='aws',region="us-east-1")
         )
-    embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+    embeddings = OpenAIEmbeddings(model="text-embedding-3-large")
     index=pc.Index(index_name)
     
     if index.describe_index_stats().total_vector_count > 0:
