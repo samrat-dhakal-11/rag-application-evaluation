@@ -1,0 +1,92 @@
+[
+  {
+    "id": "g001",
+    "query": "If all models score similarly on a benchmark, how might saturation affect its industry relevance?",
+    "ideal_answer": "Benchmark saturation reduces industry relevance because it no longer differentiates model performance; when all models score similarly, the benchmark is retired and replaced with a new one to continue meaningful evaluation.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g002",
+    "query": "How do third-party evals reduce bias and resource costs in AI model selection processes?",
+    "ideal_answer": "Third-party evaluations reduce bias by providing impartial results since their stakes are lower compared to model creators like OpenAI or Claude. They also lower resource costs by conducting extensive tests across many models, saving you time, money, and effort needed to run evaluations yourself. This allows you to rely on leaderboards from these third parties to select the best model efficiently.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g003",
+    "query": "How do offline eval and online eval differ in methods, timing, and risk assessment?",
+    "ideal_answer": "Offline eval is conducted before deployment using pre-collected data and programmatic or human-based methods, focusing on controlled, risk-free assessment. Online eval happens during live operation, monitoring real-time performance and risks across Quality, Safety, and Operations. Offline eval emphasizes methodical analysis, while online eval prioritizes timely detection of issues through continuous monitoring.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g004",
+    "query": "How does reference based evaluation use predefined correct answers to grade outputs?",
+    "ideal_answer": "Reference based evaluation uses predefined correct answers by comparing the output against these known correct answers (references) for each test case to grade the output.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g005",
+    "query": "How do use case variations dictate golden data set creation and metric selection like accuracy or recall?",
+    "ideal_answer": "Use case variations dictate golden data set creation by determining what data is most relevant and how it should be balanced. Metric selection, such as accuracy or recall, depends on the specific situation and data distribution—whether balanced or imbalanced—and the goals of the application. There are no fixed rules; guidelines vary based on the use case and the nature of the task.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g006",
+    "query": "Analyze implications of sliding window overlap on AI model drift and temporal data integrity.",
+    "ideal_answer": "Sliding window overlap helps capture temporal dependencies by including data from adjacent time frames, but it can also introduce redundancy. While overlapping windows improve continuity in data analysis, they do not prevent AI model drift, which is inherent and uncontrollable over time. Proper window duration and overlap settings are crucial to balance temporal data integrity without exacerbating drift effects.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g007",
+    "query": "Analyze how regression testing integrates with experiment tracking to optimize LLM ops workflows.",
+    "ideal_answer": "Regression testing in LLM ops compares new model metrics against previous versions to ensure improvements. Integrating experiment tracking, such as using MLflow, allows systematic management of multiple test runs and settings, enabling better monitoring and optimization of model updates within the deployment workflow.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g008",
+    "query": "How does Simple QA benchmark test LLM hallucination rates using direct, non-MCQ questions?",
+    "ideal_answer": "The Simple QA benchmark tests LLM hallucination rates by asking straightforward, direct questions without providing multiple-choice options. This forces the model to generate answers independently, revealing its tendency to hallucinate rather than rely on selecting from given choices.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g009",
+    "query": "What is the optimal distribution ratio of easy, medium, and hard questions in the 50-item golden dataset?",
+    "ideal_answer": "The optimal distribution ratio in the 50-item golden dataset is 10 easy questions, 20 medium questions, and 20 hard questions.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g010",
+    "query": "Compare how pass@1, pass@k, and majority@k scoring strategies differ in benchmark evaluations.",
+    "ideal_answer": "Pass@1 evaluates correctness based on the single top answer, pass@k considers if any of the top k answers are correct, and majority@k requires the majority of the top k answers to be correct. These strategies differ in strictness and impact reported scores in benchmark evaluations.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g011",
+    "query": "Clarify the role of the 'Model open router slug' file in API model selection and request routing.",
+    "ideal_answer": "The 'Model open router slug' file contains a list of tuples, each naming a model and its corresponding slug. This is essential for API requests because the slug is used to route the request to the correct model on the OpenRouter platform, ensuring proper model selection during API calls.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g012",
+    "query": "How do models distinguish hallucination from lying when reporting their confidence scores?",
+    "ideal_answer": "Models do not lie when reporting confidence scores; hallucination and lying are different. According to research, models provide confidence scores based on their internal assessment, not deception.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g013",
+    "query": "Why does slow model latency minimally impact single SQL query output despite slower character printing rates?",
+    "ideal_answer": "Slow model latency minimally impacts single SQL query output because the total number of characters to print is small. Even if the model prints only 3-4 characters per second, the entire query is generated within 1-1.5 seconds, which is acceptable. Latency becomes significant only for large outputs like big essays, where slow printing causes noticeable delays.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g014",
+    "query": "Detail the four leaderboard types by linking their ranking criteria and model evaluation scopes.",
+    "ideal_answer": "The four leaderboard types differ by their ranking criteria and evaluation scopes:\n\n1. **Benchmark-specific leaderboards** rank models based on performance on a single benchmark (e.g., MMLU, HumanEval, GSM8, GPQ), showing which model excels on that specific task.\n\n(The context only details the first type; information on the other three types is not provided.)",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g015",
+    "query": "How do model evals and application evals differ in assessing LLMs versus LLM-based applications?",
+    "ideal_answer": "Model evals assess the LLM itself through systematic, repeatable tests, focusing on the model's capabilities. In contrast, application evals evaluate LLM-based applications, examining how the LLM performs within specific use cases. This distinction helps clarify that model evals target the core LLM, while application evals focus on its implementation in applications.",
+    "source": "TODO-verify"
+  }
+]

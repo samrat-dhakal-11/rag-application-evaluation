@@ -54,6 +54,7 @@ def load_store():
     
     if index.describe_index_stats().total_vector_count > 0:
         return PineconeVectorStore(index=index,embedding=embeddings)
+    
     docs = load_transcripts()
 
     chunks = RecursiveCharacterTextSplitter(
@@ -71,7 +72,7 @@ if __name__ == "__main__":
 
     retriever = build_retriever()
 
-    results = retriever.invoke("what is mmlu")
+    results = retriever.invoke("what is benchmark")
     
     for r in results:
         print(f"[Session {r.metadata['session']}] {r.page_content[:150]}...\n")
