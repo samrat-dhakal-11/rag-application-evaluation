@@ -1,41 +1,57 @@
-import json
+# eval_rag_pipeline.py
 from dotenv import load_dotenv
+
 from deepeval import evaluate
 from deepeval.test_case import LLMTestCase
-from deepeval.metrics import FaithfulnessMetric,AnswerRelevancyMetric,ContextualRelevancyMetric
+from deepeval.metrics import (
+    FaithfulnessMetric,
+    AnswerRelevancyMetric,
+    ContextualRelevancyMetric,
+)
+
 from src.rag_pipeline import RagPipeline
+from evals.harness import load_goldens, summarize_by_metric, print_summary
 
 load_dotenv()
 
-GOLDEN_PATH="goldens/faithfulness_dataset.json"
-JUDGE_LLM="gpt-5.4-mini"
-THREASHOLD=0.7
+GOLDEN_PATH = "goldens/faithfulness_dataset.json"   # reuse the queries
+JUDGE_MODEL = "gpt-4o-mini"
+THRESHOLD = 0.7
 
 
-test_case=[]
-rag=RagPipeline()
+def run(rag):
+    # 1. LOAD queries (we only need the queries --- context comes from the pipeline now)
+    goldens = load_goldens(GOLDEN_PATH)
 
-with open (GOLDEN_PATH,encoding="utf-8") as f:
-    golden=json.load(f)
+    # 2. RUN THE INJECTED PIPELINE per query, build a test case from LIVE output
+    test_cases = []
+    for g in goldens:
+        result = rag.invoke(g["query"])          # retrieve -> rerank -> generate
 
-for g in golden:
-    question=g['query']
-    rag_result=rag.invoke(question)
-    retrived_context=rag_result['context']
-    answer=rag_result['answer']
-    
-    test_case.append(
-        LLMTestCase(
-            input=question,
-            actual_output=answer,
-            retrieval_context=retrived_context,
+        test_cases.append(
+            LLMTestCase(
+                input=g["query"],
+                actual_output=result["answer"],       # what the generator produced
+                retrieval_context=result["context"],  # what the RETRIEVER returned
+            )
         )
-    )
-    
-metrics=[
-    ContextualRelevancyMetric(threshold=THREASHOLD,model=JUDGE_LLM,include_reason=True),
-    FaithfulnessMetric(threshold=THREASHOLD,model=JUDGE_LLM,include_reason=True),
-    AnswerRelevancyMetric(threshold=THREASHOLD,model=JUDGE_LLM,include_reason=True), 
-]
 
-evaluate(test_cases=test_case,metrics=metrics)
+    # 3. THE THREE TRIAD METRICS
+    metrics = [
+        ContextualRelevancyMetric(threshold=THRESHOLD, model=JUDGE_MODEL, include_reason=True),
+        FaithfulnessMetric(threshold=THRESHOLD, model=JUDGE_MODEL, include_reason=True),
+        AnswerRelevancyMetric(threshold=THRESHOLD, model=JUDGE_MODEL, include_reason=True),
+    ]
+
+    # 4. EVALUATE
+    result = evaluate(test_cases=test_cases, metrics=metrics)
+    return summarize_by_metric(result)
+
+
+def run_local():
+    """Standalone convenience: build the pipeline, then run."""
+    return run(RagPipeline())
+
+
+if __name__ == "__main__":
+    print_summary("rag_pipeline", run_local())

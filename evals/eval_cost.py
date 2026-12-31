@@ -48,12 +48,12 @@ QUESTIONS = [
 
 REPEATS = 3       # cost is stable, so fewer repeats needed than latency
 
-# --- Pricing: gpt-5.4-mini, USD per 1M tokens (verified Dec 2026). ---
+# --- Pricing: gpt-4o-mini, USD per 1M tokens. ---
 # Prices change. Keep them here as constants, never buried in code, and re-check
 # the provider's pricing page before trusting a budget.
-PRICE_INPUT_PER_1M        = 0.75    # cache-miss input
+PRICE_INPUT_PER_1M        = 0.15    # cache-miss input
 PRICE_CACHED_INPUT_PER_1M = 0.075   # cached (repeated prefix) input
-PRICE_OUTPUT_PER_1M       = 4.50    # output (6x input -- long answers dominate)
+PRICE_OUTPUT_PER_1M       = 0.60    # output (4x input -- long answers dominate)
 
 # --- Business projection knobs (set these to YOUR reality) ---
 QUERIES_PER_DAY = 2000              # expected doubt-solver traffic
@@ -132,7 +132,7 @@ def report(rows):
     out_share = 100 * avg_cost_out / avg_cost if avg_cost else 0
 
     print("\n" + "=" * 70)
-    print(f"COST  (gpt-5.4-mini @ ${PRICE_INPUT_PER_1M}/${PRICE_OUTPUT_PER_1M} per 1M in/out)")
+    print(f"COST  (gpt-4o-mini @ ${PRICE_INPUT_PER_1M}/${PRICE_OUTPUT_PER_1M} per 1M in/out)")
     print("=" * 70)
     print(f"samples                : {n}")
     print(f"avg input tokens       : {avg_in:8.0f}   ({avg_cached:.0f} cached)")
@@ -142,7 +142,7 @@ def report(rows):
     print(f"   min / max           : ${min_cost:.6f} / ${max_cost:.6f}   "
           f"<- tight range = cost is stable, unlike latency")
     print(f"   input vs output     : {100 - out_share:.0f}% input / {out_share:.0f}% output "
-          f"(output is 6x the rate -> long answers dominate)")
+          f"(output is 4x the rate -> long answers dominate)")
     print("-" * 70)
 
     # --- projection: the number a founder actually cares about ---

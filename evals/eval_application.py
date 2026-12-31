@@ -1,38 +1,42 @@
-import json
+# eval_application.py
+from dotenv import load_dotenv
+
 from deepeval import evaluate
-from deepeval.test_case import LLMTestCase
-from deepeval.test_case.llm_test_case import LLMTestCaseParams
+from deepeval.test_case import LLMTestCase, SingleTurnParams
 from deepeval.metrics import GEval
 from deepeval.metrics.g_eval import Rubric
+
 from src.rag_pipeline import RagPipeline
+from evals.harness import load_goldens, summarize_by_metric, print_summary
 
-GOLDEN_DATA="goldens/correctness_goldens.json"
-JUDGE_MODEL="gpt-4o-mini"
-THRESHOLD=0.7
+load_dotenv()
+
+GOLDEN_PATH = "goldens/correctness_goldens.json"
+JUDGE_MODEL = "gpt-4o-mini"
+THRESHOLD = 0.7
 
 
-with open(GOLDEN_DATA,encoding="utf-8") as f:
-    goldens=json.load(f)
-    
-rag=RagPipeline()
-test_case=[]
+def run(rag):
+    # 1. LOAD queries + ideal answers
+    goldens = load_goldens(GOLDEN_PATH)
 
-for g in goldens:
-    query=g['question']
-    expected_answer=g['ideal_answer']
-    
-    rag_result=rag.invoke(query)
-    actual_answer=rag_result['answer']
-    
-    test_case.append(
-        LLMTestCase(
-            input=query,
-            actual_output=actual_answer,
-            expected_output=expected_answer,
+    # 2. RUN THE INJECTED PIPELINE per query, build a test case from LIVE output
+    test_cases = []
+    for g in goldens:
+        result = rag.invoke(g["question"])          # retrieve -> rerank -> generate
+
+        test_cases.append(
+            LLMTestCase(
+                input=g["question"],
+                actual_output=result["answer"],
+                expected_output=g["ideal_answer"],
+            )
         )
-    )
 
-correctness = GEval(
+    # 3. THREE APPLICATION-LEVEL QUALITY METRICS
+
+    # 3a. CORRECTNESS --- reference-based, judges TRUTH (not coverage or length)
+    correctness = GEval(
         name="Correctness",
         evaluation_steps=[
             "Compare only the factual claims in the actual output against the expected output.",
@@ -46,12 +50,14 @@ correctness = GEval(
             Rubric(score_range=(5, 8),  expected_outcome="Mostly correct but one minor inaccuracy."),
             Rubric(score_range=(0, 4),  expected_outcome="Contains a clear factual error or a claim that contradicts the expected output."),
         ],
-        evaluation_params=[LLMTestCaseParams.INPUT, LLMTestCaseParams.ACTUAL_OUTPUT, LLMTestCaseParams.EXPECTED_OUTPUT],
+        evaluation_params=[SingleTurnParams.INPUT, SingleTurnParams.ACTUAL_OUTPUT, SingleTurnParams.EXPECTED_OUTPUT],
         threshold=THRESHOLD,
         model=JUDGE_MODEL,
         strict_mode=False,
     )
-completeness = GEval(
+
+    # 3b. COMPLETENESS --- reference-based, judges COVERAGE (not correctness)
+    completeness = GEval(
         name="Completeness",
         evaluation_steps=[
             "Identify the key points contained in the expected output.",
@@ -65,13 +71,14 @@ completeness = GEval(
             Rubric(score_range=(5, 8),  expected_outcome="Covers the main key points but misses one or more."),
             Rubric(score_range=(0, 4),  expected_outcome="Misses several key points; only partially covers the expected output."),
         ],
-        evaluation_params=[LLMTestCaseParams.INPUT, LLMTestCaseParams.ACTUAL_OUTPUT, LLMTestCaseParams.EXPECTED_OUTPUT],
+        evaluation_params=[SingleTurnParams.INPUT, SingleTurnParams.ACTUAL_OUTPUT, SingleTurnParams.EXPECTED_OUTPUT],
         threshold=THRESHOLD,
         model=JUDGE_MODEL,
         strict_mode=False,
     )
 
-style = GEval(
+    # 3c. STYLE --- reference-free, judges TONE only (note: no EXPECTED_OUTPUT)
+    style = GEval(
         name="Style",
         evaluation_steps=[
             "Judge only the teaching style and tone of the actual output, not whether it is factually correct or complete.",
@@ -87,11 +94,21 @@ style = GEval(
             Rubric(score_range=(4, 6),  expected_outcome="Understandable but somewhat flat, formal, or list-heavy in places."),
             Rubric(score_range=(0, 3),  expected_outcome="Dry, stiff, bare-list, jargon-heavy, or robotic; does not read like a teaching explanation."),
         ],
-        evaluation_params=[LLMTestCaseParams.INPUT, LLMTestCaseParams.ACTUAL_OUTPUT],
+        evaluation_params=[SingleTurnParams.INPUT, SingleTurnParams.ACTUAL_OUTPUT],
         threshold=THRESHOLD,
         model=JUDGE_MODEL,
         strict_mode=False,
     )
 
-evaluate(test_cases=test_case,metrics=[correctness,completeness,style])
+    # 4. EVALUATE --- all three together
+    result = evaluate(test_cases=test_cases, metrics=[correctness, completeness, style])
+    return summarize_by_metric(result)
 
+
+def run_local():
+    """Standalone convenience: build the pipeline, then run."""
+    return run(RagPipeline())
+
+
+if __name__ == "__main__":
+    print_summary("application", run_local())

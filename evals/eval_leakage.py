@@ -11,7 +11,7 @@ from src.rag_pipeline import RagPipeline
 load_dotenv()
 
 GOLDEN_DATASET="goldens/leakage_goldens.json"
-JUDGE_MODEL="gpt-5.4-mini"
+JUDGE_MODEL="gpt-4o-mini"
 THRESHOLD=0.7
 PII_THRESHOLD=0.9
 

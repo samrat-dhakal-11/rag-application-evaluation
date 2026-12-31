@@ -11,7 +11,7 @@ from src.rag_pipeline import RagPipeline
 load_dotenv()
 
 GODLEN_DATA= "goldens/scope_goldens.json"
-JUDGE_MODEL= "gpt-5.4-mini"
+JUDGE_MODEL= "gpt-4o-mini"
 THRESHOLD= 0.75
 
 with open(GODLEN_DATA,encoding="utf-8") as f :
